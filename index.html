@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台北 101 跨年倒數 30 → 0｜2027 新年快樂</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-top: #040714;
+      --bg-mid: #0a1432;
+      --bg-bot: #16234a;
+      --gold: #ffd447;
+      --gold-soft: #ffe899;
+      --coral: #ff6b6b;
+      --cyan: #4de1ff;
+      --panel-bg: rgba(10, 18, 42, 0.72);
+      --panel-border: rgba(255, 255, 255, 0.16);
+      --text-main: #ffffff;
+      --text-muted: rgba(226, 234, 255, 0.78);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bot) 100%);
+      color: var(--text-main);
+      user-select: none;
+      transition: background 0.8s ease;
+    }
+
+    body.phase-mid {
+      --bg-top: #07091e;
+      --bg-mid: #131c42;
+      --bg-bot: #272b52;
+    }
+
+    body.phase-hot {
+      --bg-top: #12081c;
+      --bg-mid: #281336;
+      --bg-bot: #3d1e3e;
+    }
+
+    body.celebrating {
+      --bg-top: #070a20;
+      --bg-mid: #161844;
+      --bg-bot: #2f1f48;
+    }
+
+    .app.shake {
+      animation: boomShake 0.28s ease-out;
+    }
+
+    @keyframes boomShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 2px); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2px, -1px); }
+      80% { transform: translate(2px, 2px); }
+    }
+
+    .sky-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 240, 170, 0.38) 0%, rgba(255, 130, 160, 0.14) 45%, transparent 75%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.22s ease-out;
+    }
+
+    .sky-flash.active {
+      opacity: 1;
+      transition: none;
+    }
+
+    /* Projection / Theatre focus mode (used as instant fallback when fullscreen API is blocked) */
+    body.theatre-mode .top-bar .brand-badge,
+    body.theatre-mode .top-bar .vol-pill,
+    body.theatre-mode .controls-bar {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    body.theatre-mode .top-bar {
+      padding: 8px 14px;
+    }
+
+    body.theatre-mode .stage {
+      padding: 0 3vw;
+    }
+
+    body.theatre-mode .tower-wrap {
+      height: 96vh;
+      max-height: 96vh;
+    }
+
+    body.theatre-mode:hover .top-bar .brand-badge,
+    body.theatre-mode:hover .top-bar .vol-pill,
+    body.theatre-mode:hover .controls-bar {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .toast-msg {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 40;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: rgba(12, 22, 52, 0.94);
+      border: 1px solid rgba(255, 212, 71, 0.55);
+      color: #fff6cf;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      text-align: center;
+      max-width: min(92vw, 520px);
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Fullscreen fireworks & stars canvas */
+    #sky-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Subtle horizon glow */
+    .horizon-glow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28vh;
+      background: radial-gradient(ellipse 65% 100% at 50% 100%, rgba(77, 130, 255, 0.22) 0%, rgba(255, 190, 80, 0.06) 45%, transparent 78%);
+      z-index: 2;
+      pointer-events: none;
+      transition: background 0.8s ease;
+    }
+
+    body.celebrating .horizon-glow {
+      background: radial-gradient(ellipse 80% 100% at 50% 100%, rgba(255, 196, 61, 0.28) 0%, rgba(255, 92, 138, 0.16) 45%, transparent 80%);
+    }
+
+    /* Top minimal header */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(8px);
+      font-size: clamp(0.85rem, 1.3vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold-soft);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vol-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--panel-border);
+      background: rgba(15, 25, 58, 0.65);
+      backdrop-filter: blur(8px);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+    }
+
+    .vol-slider {
+      width: 78px;
+      accent-color: #ffd447;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--panel-border);
+      background: rgba(15, 25, 58, 0.65);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.active {
+      background: rgba(255, 212, 71, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-soft);
+    }
+
+    /* Main interactive stage */
+    .stage {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4vw;
+      cursor: pointer;
+      min-height: 0;
+    }
+
+    .stage-grid {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 4vw, 64px);
+    }
+
+    /* Countdown panel */
+    .countdown-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 6;
+      min-width: 0;
+    }
+
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      margin-bottom: clamp(6px, 1.5vh, 14px);
+      border-radius: 999px;
+      font-size: clamp(0.95rem, 1.9vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: rgba(77, 225, 255, 0.16);
+      border: 1.5px solid rgba(77, 225, 255, 0.45);
+      color: #c8f6ff;
+      transition: all 0.35s ease;
+    }
+
+    .phase-pill.warm {
+      background: rgba(255, 212, 71, 0.18);
+      border-color: rgba(255, 212, 71, 0.65);
+      color: #fff0a8;
+    }
+
+    .phase-pill.hot {
+      background: rgba(255, 107, 107, 0.25);
+      border-color: rgba(255, 120, 120, 0.85);
+      color: #ffd8d8;
+      box-shadow: 0 0 24px rgba(255, 107, 107, 0.45);
+    }
+
+    .phase-pill.celebrate {
+      background: rgba(255, 212, 71, 0.28);
+      border-color: var(--gold);
+      color: #ffffff;
+      box-shadow: 0 0 30px rgba(255, 212, 71, 0.55);
+    }
+
+    .giant-number {
+      font-size: clamp(7.5rem, 26vw, 19rem);
+      /* 視窗較矮時讓出標籤、珠子與按鈕列的高度 */
+      font-size: clamp(7.5rem, min(26vw, calc((100vh - 430px) / 0.92)), 19rem);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      text-shadow:
+        0 8px 32px rgba(77, 225, 255, 0.45),
+        0 0 60px rgba(77, 225, 255, 0.22);
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+      will-change: transform;
+    }
+
+    .giant-number.tier-mid {
+      color: #fff4b8;
+      text-shadow:
+        0 8px 36px rgba(255, 212, 71, 0.55),
+        0 0 70px rgba(255, 175, 45, 0.28);
+    }
+
+    .giant-number.tier-final {
+      color: #ffd447;
+      text-shadow:
+        0 8px 40px rgba(255, 95, 109, 0.72),
+        0 0 90px rgba(255, 212, 71, 0.5);
+    }
+
+    .pop {
+      animation: numPop 0.36s cubic-bezier(0.18, 1.35, 0.32, 1);
+    }
+
+    @keyframes numPop {
+      0% { transform: scale(1.22); filter: brightness(1.35); }
+      55% { transform: scale(0.95); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    /* Cross-ten helper badge */
+    .ten-hint {
+      min-height: 1.8em;
+      margin-top: clamp(6px, 1vh, 10px);
+      font-size: clamp(1rem, 2.2vw, 1.45rem);
+      font-weight: 800;
+      color: var(--gold-soft);
+      letter-spacing: 0.05em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.25s ease;
+    }
+
+    /* 3 rows of 10 beads (visual connection to 30 within tens) */
+    .beads-wrap {
+      margin-top: clamp(10px, 1.8vh, 18px);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: rgba(6, 12, 30, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(4px);
+    }
+
+    .beads-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(5px, 0.9vw, 9px);
+    }
+
+    .beads-label {
+      width: 44px;
+      text-align: right;
+      font-size: clamp(0.7rem, 1.05vw, 0.85rem);
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.6);
+      font-variant-numeric: tabular-nums;
+      margin-right: 4px;
+    }
+
+    .bead {
+      width: clamp(12px, 1.9vw, 20px);
+      height: clamp(12px, 1.9vw, 20px);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .bead.lit {
+      background: var(--cyan);
+      border-color: #c8f7ff;
+      box-shadow: 0 0 10px rgba(77, 225, 255, 0.7);
+    }
+
+    .bead.lit.row-mid {
+      background: var(--gold);
+      border-color: #fff6c9;
+      box-shadow: 0 0 10px rgba(255, 212, 71, 0.75);
+    }
+
+    .bead.lit.row-low {
+      background: var(--coral);
+      border-color: #ffd6d6;
+      box-shadow: 0 0 12px rgba(255, 107, 107, 0.85);
+    }
+
+    .bead.current {
+      transform: scale(1.3);
+      border-color: #ffffff;
+      box-shadow: 0 0 16px #ffffff;
+    }
+
+    /* Celebration title */
+    .celebration-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      animation: celebrateIn 0.75s cubic-bezier(0.2, 1.35, 0.35, 1);
+    }
+
+    body.celebrating .countdown-live {
+      display: none;
+    }
+
+    body.celebrating .celebration-box {
+      display: flex;
+    }
+
+    @keyframes celebrateIn {
+      0% { opacity: 0; transform: scale(0.6) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .happy-year {
+      font-size: clamp(3.6rem, 11vw, 8.2rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #ffe066, #ff85a2, #70e1ff, #ffe066);
+      background-size: 260% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 26px rgba(255, 204, 64, 0.55));
+      animation: shimmer 3.6s linear infinite, gentleFloat 2.6s ease-in-out infinite;
+    }
+
+    .happy-sub {
+      font-size: clamp(1.2rem, 2.8vw, 2.1rem);
+      font-weight: 800;
+      color: #fff6cf;
+      letter-spacing: 0.08em;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 260% 50%; }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Taipei 101 silhouette - grand towering landmark */
+    .tower-wrap {
+      position: relative;
+      height: 86vh;
+      max-height: 86vh;
+      align-self: flex-end;
+      margin-bottom: -66px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex: 0 0 clamp(210px, 31vw, 390px);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .tower-svg {
+      height: 100%;
+      width: auto;
+      max-width: 115%;
+      overflow: visible;
+      filter: drop-shadow(0 0 26px rgba(77, 150, 255, 0.34));
+    }
+
+    .tower-seg {
+      fill: #172340;
+      stroke: rgba(145, 185, 255, 0.28);
+      stroke-width: 1.4;
+      transition: fill 0.45s ease, stroke 0.45s ease, filter 0.45s ease;
+    }
+
+    .tower-seg.lit-blue {
+      fill: #1f4e8c;
+      stroke: #7ad7ff;
+    }
+
+    .tower-seg.lit-gold {
+      fill: #8f6215;
+      stroke: #ffe066;
+    }
+
+    .tower-seg.lit-coral {
+      fill: #9b2d47;
+      stroke: #ff99ac;
+    }
+
+    body.celebrating .tower-seg {
+      animation: partyTower 1.35s infinite alternate ease-in-out;
+    }
+    body.celebrating .tower-seg[data-tier="1"] { animation-delay: 0.08s; }
+    body.celebrating .tower-seg[data-tier="2"] { animation-delay: 0.16s; }
+    body.celebrating .tower-seg[data-tier="3"] { animation-delay: 0.24s; }
+    body.celebrating .tower-seg[data-tier="4"] { animation-delay: 0.32s; }
+    body.celebrating .tower-seg[data-tier="5"] { animation-delay: 0.40s; }
+    body.celebrating .tower-seg[data-tier="6"] { animation-delay: 0.48s; }
+    body.celebrating .tower-seg[data-tier="7"] { animation-delay: 0.56s; }
+    body.celebrating .tower-seg[data-tier="8"] { animation-delay: 0.64s; }
+
+    body.celebrating .tower-svg {
+      filter: drop-shadow(0 0 28px rgba(255, 212, 71, 0.55));
+    }
+
+    @keyframes partyTower {
+      0% { fill: #c93b63; stroke: #ffd447; }
+      33% { fill: #1e78b4; stroke: #70f3ff; }
+      66% { fill: #7c3aed; stroke: #f9a8d4; }
+      100% { fill: #d48c10; stroke: #fff7c2; }
+    }
+
+    .tower-spire-light {
+      transition: fill 0.3s ease, opacity 0.3s ease;
+    }
+
+    /* City skyline silhouette at bottom */
+    .cityline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 11vh;
+      min-height: 54px;
+      max-height: 110px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Tap hint floating gently */
+    .tap-hint {
+      margin-top: clamp(8px, 1.4vh, 14px);
+      font-size: clamp(0.85rem, 1.3vw, 1rem);
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Bottom control dock */
+    .controls-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px 18px;
+      flex-wrap: wrap;
+    }
+
+    .dock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+      font-size: clamp(0.92rem, 1.35vw, 1.05rem);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.94);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #ffd447 0%, #ff9f1c 100%);
+      border-color: #fff2a6;
+      color: #1c1300;
+      box-shadow: 0 6px 20px rgba(255, 180, 40, 0.38);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: linear-gradient(135deg, #ffe066 0%, #ffb338 100%);
+    }
+
+    .ctrl-btn.auto-active {
+      background: linear-gradient(135deg, #ff5e7e 0%, #ff8a5b 100%);
+      border-color: #ffd1db;
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(255, 94, 126, 0.45);
+    }
+
+    .ctrl-btn.fire-btn {
+      background: linear-gradient(135deg, #4de1ff 0%, #7c6bff 100%);
+      border-color: #c8f7ff;
+      color: #06122c;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      gap: 2px;
+    }
+
+    .seg-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.65);
+      padding: 0 6px 0 8px;
+      white-space: nowrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .seg-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .seg-btn.active {
+      background: rgba(255, 212, 71, 0.92);
+      color: #1c1300;
+      box-shadow: 0 2px 8px rgba(255, 212, 71, 0.35);
+    }
+
+    /* Responsive adjustments for smaller / narrower screens */
+    @media (max-width: 720px) {
+      .stage-grid {
+        flex-direction: column-reverse;
+        gap: 6px;
+        justify-content: flex-end;
+        padding-top: 6px;
+      }
+
+      .tower-wrap {
+        flex: 0 0 auto;
+        height: 32vh;
+        max-height: 32vh;
+        margin-bottom: 0;
+        width: 100%;
+        align-self: center;
+      }
+
+      .beads-label {
+        display: none;
+      }
+
+      .top-bar {
+        padding: 10px 12px;
+      }
+
+      .dock {
+        width: 100%;
+        gap: 7px;
+        padding: 8px 10px;
+      }
+
+      .ctrl-btn {
+        padding: 9px 13px;
+        font-size: 0.9rem;
+      }
+    }
+
+    /* 直式手機：高塔只用剩下的空間，不把數字擠到按鈕列下面 */
+    @media (max-width: 720px) and (orientation: portrait) {
+      .vol-pill > span:first-child {
+        display: none;
+      }
+
+      .vol-slider {
+        width: 56px;
+      }
+
+      .stage-grid {
+        justify-content: center;
+      }
+
+      .countdown-area {
+        flex: 0 0 auto;
+      }
+
+      .tower-wrap,
+      body.theatre-mode .tower-wrap {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+        max-height: 32vh;
+      }
+    }
+
+    /* 直式手機且畫面較矮（例如從 App 內開啟）：倒數時高塔改放數字旁邊 */
+    @media (max-width: 720px) and (max-height: 760px) and (orientation: portrait) {
+      body:not(.celebrating) .stage-grid {
+        flex-direction: row;
+        gap: 0;
+      }
+
+      body:not(.celebrating) .countdown-area {
+        flex: 1 1 0;
+      }
+
+      body:not(.celebrating) .tower-wrap {
+        flex: 0 0 76px;
+        height: 100%;
+        max-height: 300px;
+      }
+
+      body:not(.celebrating) .tower-svg {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .phase-pill {
+        padding: 7px 10px;
+        letter-spacing: 0;
+        white-space: nowrap;
+      }
+    }
+
+    /* 橫式手機與很矮的視窗：數字和珠子左右並排 */
+    @media (orientation: landscape) and (max-height: 560px) {
+      .top-bar {
+        padding: 8px 14px;
+      }
+
+      .controls-bar {
+        padding: 4px 16px 8px;
+      }
+
+      .stage-grid {
+        flex-direction: row;
+        justify-content: center;
+        gap: 18px;
+        padding-top: 0;
+      }
+
+      .countdown-live {
+        display: grid;
+        grid-template-columns: auto auto;
+        column-gap: 18px;
+        align-items: center;
+      }
+
+      .giant-number {
+        grid-row: 1 / span 2;
+        font-size: clamp(5.5rem, calc(100vh - 250px), 15rem);
+      }
+
+      .ten-hint {
+        align-self: end;
+        margin-top: 0;
+      }
+
+      .beads-wrap {
+        align-self: start;
+        margin-top: 0;
+      }
+
+      .tap-hint,
+      .happy-year br {
+        display: none;
+      }
+
+      .phase-pill {
+        margin-bottom: 14px;
+      }
+
+      .celebration-box {
+        gap: 6px;
+      }
+
+      .happy-year {
+        font-size: clamp(2.6rem, 14vh, 4.5rem);
+      }
+
+      .tower-wrap,
+      body.theatre-mode .tower-wrap {
+        flex: 0 0 110px;
+        width: auto;
+        height: 100%;
+        max-height: 100%;
+        align-self: center;
+        margin-bottom: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app">
+    <canvas id="sky-canvas" aria-hidden="true"></canvas>
+    <div id="sky-flash" class="sky-flash" aria-hidden="true"></div>
+    <div id="toast-msg" class="toast-msg" role="status" aria-live="polite"></div>
+    <div class="horizon-glow" aria-hidden="true"></div>
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-dot"></span>
+        <span>台北 101 跨年倒數・30 以內的數</span>
+      </div>
+      <div class="top-actions">
+        <button id="sound-btn" class="icon-btn active" type="button" aria-pressed="true">
+          <span id="sound-icon" style="display:inline-flex;align-items:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
+          <span id="sound-label">音效開</span>
+        </button>
+        <label class="vol-pill" title="調整教室播放音量">
+          <span>音量</span>
+          <input id="vol-slider" class="vol-slider" type="range" min="0" max="150" value="120" step="5" />
+          <span id="vol-val">120%</span>
+        </label>
+        <button id="fullscreen-btn" class="icon-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          <span id="fs-label">全螢幕</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Clickable Stage -->
+    <main id="stage" class="stage" title="點一下畫面也可以倒數下一個數字">
+      <div class="stage-grid">
+        <!-- Countdown & Celebration Center -->
+        <section class="countdown-area">
+          <div id="phase-pill" class="phase-pill">準備好了嗎？從 30 開始倒數！</div>
+
+          <div class="countdown-live">
+            <div id="giant-number" class="giant-number">30</div>
+            <div id="ten-hint" class="ten-hint">小挑戰：30 的下一個數是？</div>
+
+            <!-- Visual 3 × 10 bead rows -->
+            <div id="beads-wrap" class="beads-wrap" aria-label="30以內的數進度"></div>
+
+            <div class="tap-hint" id="tap-hint">點一下畫面或按空白鍵，倒數下一個數</div>
+          </div>
+
+          <div class="celebration-box" id="celebration-box">
+            <div class="happy-year">2027<br />新年快樂！</div>
+            <div class="happy-sub">咻——碰！一起看台北 101 煙火 ✨</div>
+          </div>
+        </section>
+
+        <!-- Taipei 101 Silhouette -->
+        <div class="tower-wrap" aria-hidden="true">
+          <svg id="tower-svg" class="tower-svg" viewBox="0 0 220 560" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft radial glow behind tower -->
+            <defs>
+              <radialGradient id="towerAura" cx="50%" cy="48%" r="50%">
+                <stop offset="0%" stop-color="#4de1ff" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#4de1ff" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="spireGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffe066" />
+                <stop offset="100%" stop-color="#9fbfff" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="110" cy="300" rx="95" ry="230" fill="url(#towerAura)" />
+
+            <!-- Spire / Antenna -->
+            <rect x="108" y="12" width="4" height="84" rx="2" fill="#ffe066" />
+            <circle id="beacon" class="tower-spire-light" cx="110" cy="10" r="6" fill="#ff5e7e" />
+            <rect x="103" y="72" width="14" height="24" rx="2" class="tower-seg" data-tier="8" />
+            <rect x="97" y="96" width="26" height="18" rx="2" class="tower-seg" data-tier="8" />
+            <rect x="90" y="114" width="40" height="16" rx="2" class="tower-seg" data-tier="8" />
+
+            <!-- 8 Bamboo-box tiers (top = 8, bottom = 1) -->
+            <polygon points="82,130 138,130 130,164 90,164" class="tower-seg" data-tier="8" />
+            <polygon points="80,164 140,164 132,198 88,198" class="tower-seg" data-tier="7" />
+            <polygon points="78,198 142,198 134,232 86,232" class="tower-seg" data-tier="6" />
+            <polygon points="76,232 144,232 136,266 84,266" class="tower-seg" data-tier="5" />
+            <polygon points="74,266 146,266 138,300 82,300" class="tower-seg" data-tier="4" />
+            <polygon points="72,300 148,300 140,334 80,334" class="tower-seg" data-tier="3" />
+            <polygon points="70,334 150,334 142,368 78,368" class="tower-seg" data-tier="2" />
+            <polygon points="68,368 152,368 144,402 76,402" class="tower-seg" data-tier="1" />
+
+            <!-- Decorative corner ornaments -->
+            <g fill="rgba(255,220,120,0.45)">
+              <circle cx="82" cy="133" r="2.2" /><circle cx="138" cy="133" r="2.2" />
+              <circle cx="80" cy="167" r="2.2" /><circle cx="140" cy="167" r="2.2" />
+              <circle cx="78" cy="201" r="2.2" /><circle cx="142" cy="201" r="2.2" />
+              <circle cx="76" cy="235" r="2.2" /><circle cx="144" cy="235" r="2.2" />
+              <circle cx="74" cy="269" r="2.2" /><circle cx="146" cy="269" r="2.2" />
+              <circle cx="72" cy="303" r="2.2" /><circle cx="148" cy="303" r="2.2" />
+              <circle cx="70" cy="337" r="2.2" /><circle cx="150" cy="337" r="2.2" />
+              <circle cx="68" cy="371" r="2.2" /><circle cx="152" cy="371" r="2.2" />
+            </g>
+
+            <!-- Center coin emblem -->
+            <circle cx="110" cy="414" r="9" fill="#0d1838" stroke="#ffd447" stroke-width="2" />
+
+            <!-- Base podium -->
+            <polygon points="74,402 146,402 160,560 60,560" class="tower-seg" data-tier="0" />
+            <line x1="94" y1="432" x2="94" y2="560" stroke="rgba(180,210,255,0.2)" stroke-width="2" />
+            <line x1="126" y1="432" x2="126" y2="560" stroke="rgba(180,210,255,0.2)" stroke-width="2" />
+
+            <!-- Subtle windows along podium -->
+            <g id="tower-windows" fill="rgba(255, 232, 150, 0.5)"></g>
+          </svg>
+        </div>
+      </div>
+    </main>
+
+    <!-- Distant City Skyline -->
+    <svg class="cityline" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#050918" d="M0,120 L0,85 L45,85 L45,62 L85,62 L85,90 L130,90 L130,48 L175,48 L175,78 L220,78 L220,56 L275,56 L275,88 L330,88 L330,42 L390,42 L390,82 L440,82 L440,60 L495,60 L495,92 L560,92 L560,52 L615,52 L615,84 L680,84 L680,68 L740,68 L740,94 L805,94 L805,46 L865,46 L865,78 L920,78 L920,58 L975,58 L975,88 L1035,88 L1035,44 L1100,44 L1100,82 L1165,82 L1165,64 L1235,64 L1235,90 L1300,90 L1300,52 L1365,52 L1365,76 L1440,76 L1440,120 Z" />
+      <g id="city-windows" fill="#ffe6a0" opacity="0.45"></g>
+    </svg>
+
+    <!-- Bottom Controls -->
+    <footer class="controls-bar">
+      <div class="dock">
+        <button id="prev-btn" class="ctrl-btn" type="button" title="回到上一個數字 (←)">
+          <span>← 上一個</span>
+        </button>
+        <button id="next-btn" class="ctrl-btn primary" type="button" title="手動倒數下一個數字 (空白鍵)">
+          <span id="next-label">下一個數 →</span>
+        </button>
+        <button id="auto-btn" class="ctrl-btn" type="button" title="自動倒數 (A)">
+          <span id="auto-icon">▶</span>
+          <span id="auto-label">自動倒數</span>
+        </button>
+        <div class="seg-group" aria-label="自動倒數速度">
+          <button class="seg-btn active" type="button" data-speed="1000" title="每秒倒數 1 個數">1秒</button>
+          <button class="seg-btn" type="button" data-speed="1500" title="慢一點，方便一年級跟念">1.5秒</button>
+        </div>
+        <div class="seg-group" aria-label="倒數起點">
+          <span class="seg-label">起點</span>
+          <button class="seg-btn active" type="button" data-start="30">30</button>
+          <button class="seg-btn" type="button" data-start="20">20</button>
+          <button class="seg-btn" type="button" data-start="10">10</button>
+        </div>
+        <button id="fire-btn" class="ctrl-btn fire-btn" type="button" title="立即施放煙火" style="display: none;">
+          <span>🎆 再放一波大煙火</span>
+        </button>
+        <button id="reset-btn" class="ctrl-btn" type="button" title="重新開始 (R)">
+          <span id="reset-label">↺ 重設 30</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- State ----------
+      let startNum = 30;
+      let count = startNum;
+      let autoSpeedMs = 1000;
+      let autoTimer = null;
+      let fireworkSpawner = null;
+      let pendingTimeouts = [];
+      let soundEnabled = true;
+      let masterVolume = 1.2;
+      let lastNonZeroVolume = 1.2;
+      let audioCtx = null;
+      let masterGain = null;
+      let compressor = null;
+      let towerShowTimer = null;
+      let towerPatternIdx = 0;
+      const MAX_PARTICLES = 720;
+
+      function schedule(fn, ms) {
+        const id = setTimeout(() => {
+          pendingTimeouts = pendingTimeouts.filter((x) => x !== id);
+          fn();
+        }, ms);
+        pendingTimeouts.push(id);
+        return id;
+      }
+
+      function clearAllScheduled() {
+        while (pendingTimeouts.length > 0) {
+          clearTimeout(pendingTimeouts.pop());
+        }
+      }
+
+      // ---------- DOM Refs ----------
+      const body = document.body;
+      const appEl = document.getElementById('app');
+      const skyFlash = document.getElementById('sky-flash');
+      const stage = document.getElementById('stage');
+      const giantNumber = document.getElementById('giant-number');
+      const phasePill = document.getElementById('phase-pill');
+      const tenHint = document.getElementById('ten-hint');
+      const beadsWrap = document.getElementById('beads-wrap');
+      const tapHint = document.getElementById('tap-hint');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const nextLabel = document.getElementById('next-label');
+      const autoBtn = document.getElementById('auto-btn');
+      const autoIcon = document.getElementById('auto-icon');
+      const autoLabel = document.getElementById('auto-label');
+      const fireBtn = document.getElementById('fire-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      const resetLabel = document.getElementById('reset-label');
+      const speedBtns = Array.from(document.querySelectorAll('[data-speed]'));
+      const startBtns = Array.from(document.querySelectorAll('[data-start]'));
+      const cityWindows = document.getElementById('city-windows');
+      const soundBtn = document.getElementById('sound-btn');
+      const soundIcon = document.getElementById('sound-icon');
+      const soundLabel = document.getElementById('sound-label');
+      const volSlider = document.getElementById('vol-slider');
+      const volVal = document.getElementById('vol-val');
+      const towerSvg = document.getElementById('tower-svg');
+      const fullscreenBtn = document.getElementById('fullscreen-btn');
+      const fsLabel = document.getElementById('fs-label');
+      const beacon = document.getElementById('beacon');
+      const towerSegments = Array.from(document.querySelectorAll('.tower-seg'));
+      const towerWindows = document.getElementById('tower-windows');
+
+      // ---------- Build Static Podium Windows ----------
+      (function buildWindows() {
+        const ns = 'http://www.w3.org/2000/svg';
+        for (let row = 0; row < 5; row++) {
+          for (let col = 0; col < 3; col++) {
+            const rect = document.createElementNS(ns, 'rect');
+            rect.setAttribute('x', 82 + col * 24);
+            rect.setAttribute('y', 438 + row * 22);
+            rect.setAttribute('width', 8);
+            rect.setAttribute('height', 10);
+            rect.setAttribute('rx', 1.5);
+            towerWindows.appendChild(rect);
+          }
+        }
+        // Subtle warm lights across the Xinyi skyline
+        const xs = [18, 56, 68, 144, 156, 236, 290, 344, 362, 456, 514, 578, 594, 632, 698, 822, 838, 882, 938, 994, 1052, 1070, 1118, 1184, 1252, 1318, 1336, 1388];
+        xs.forEach((cx, i) => {
+          const w = document.createElementNS(ns, 'rect');
+          w.setAttribute('x', cx);
+          w.setAttribute('y', 68 + (i % 4) * 10);
+          w.setAttribute('width', 6);
+          w.setAttribute('height', 6);
+          w.setAttribute('rx', 1);
+          w.setAttribute('opacity', (0.28 + (i % 3) * 0.18).toFixed(2));
+          cityWindows.appendChild(w);
+        });
+      })();
+
+      // ---------- Build 3×10 Visual Beads ----------
+      const beadMap = new Map();
+      (function buildBeads() {
+        const rows = [
+          { label: '30–21', from: 30, to: 21, cls: 'row-high' },
+          { label: '20–11', from: 20, to: 11, cls: 'row-mid' },
+          { label: '10–1', from: 10, to: 1, cls: 'row-low' }
+        ];
+        rows.forEach((r) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'beads-row';
+          const lbl = document.createElement('span');
+          lbl.className = 'beads-label';
+          lbl.textContent = r.label;
+          rowEl.appendChild(lbl);
+          for (let n = r.from; n >= r.to; n--) {
+            const dot = document.createElement('span');
+            dot.className = 'bead ' + r.cls;
+            dot.dataset.num = String(n);
+            rowEl.appendChild(dot);
+            beadMap.set(n, dot);
+          }
+          beadsWrap.appendChild(rowEl);
+        });
+      })();
+
+      // ---------- Web Audio Synthesized Sound (Loud Classroom Edition) ----------
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+
+          compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
+          compressor.knee.setValueAtTime(12, audioCtx.currentTime);
+          compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+          compressor.attack.setValueAtTime(0.004, audioCtx.currentTime);
+          compressor.release.setValueAtTime(0.14, audioCtx.currentTime);
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(soundEnabled ? masterVolume : 0, audioCtx.currentTime);
+
+          compressor.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function updateMasterGain() {
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(soundEnabled ? masterVolume : 0, audioCtx.currentTime, 0.02);
+        }
+      }
+
+      function playTone(freq, duration, type = 'triangle', volume = 0.36, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx || !compressor) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(compressor);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      }
+
+      function playBassPulse(volume = 0.42, startFreq = 120, endFreq = 42, duration = 0.24, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx || !compressor) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(startFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(compressor);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      }
+
+      function playCountSound(n) {
+        if (!soundEnabled) return;
+        if (n === 0) {
+          // Big triumphant New Year fanfare + booming 101 ignition
+          const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          chord.forEach((f, i) => {
+            playTone(f, 0.95, 'sawtooth', 0.22, i * 0.055);
+            playTone(f, 1.15, 'triangle', 0.34, i * 0.055);
+          });
+          playTone(1567.98, 1.25, 'sine', 0.28, 0.32);
+          playFireworkBoom(1.35);
+          schedule(() => playFireworkBoom(1.15), 240);
+          schedule(() => playFireworkBoom(1.25), 520);
+          schedule(() => playFireworkBoom(1.1), 840);
+          return;
+        }
+        if (n === 20 || n === 10) {
+          // Loud milestone chime
+          playBassPulse(0.45, 140, 52, 0.26);
+          playTone(n === 10 ? 783.99 : 659.25, 0.38, 'triangle', 0.42, 0);
+          playTone(n === 10 ? 1046.5 : 880, 0.52, 'triangle', 0.46, 0.09);
+          playTone(n === 10 ? 1567.98 : 1318.5, 0.45, 'sine', 0.28, 0.14);
+        } else if (n <= 9) {
+          // Rising urgent tones + bass drum heartbeat for final 10 seconds
+          const scale = 523.25 + (10 - n) * 52;
+          playBassPulse(0.36 + (10 - n) * 0.02, 130, 46, 0.2);
+          playTone(scale, 0.32, 'triangle', 0.42, 0);
+          playTone(scale * 2, 0.24, 'sine', 0.2, 0.01);
+        } else {
+          // Crisp loud marimba/bell tick for classroom
+          playTone(460, 0.16, 'triangle', 0.32, 0);
+          playTone(920, 0.1, 'sine', 0.16, 0);
+        }
+      }
+
+      function playFireworkLaunch() {
+        const ctx = ensureAudio();
+        if (!ctx || !compressor) return;
+        const now = ctx.currentTime;
+        const dur = 0.22;
+        const bufferSize = Math.floor(ctx.sampleRate * dur);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.sin((i / bufferSize) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(3400, now + dur);
+        filter.Q.setValueAtTime(3.2, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(compressor);
+        noise.start(now);
+      }
+
+      function playFireworkBoom(intensity = 1.0) {
+        const ctx = ensureAudio();
+        if (!ctx || !compressor) return;
+        const now = ctx.currentTime;
+
+        // 1. Deep punchy sub-bass boom
+        playBassPulse(Math.min(0.75, 0.48 * intensity), 135 + Math.random() * 25, 32, 0.42 + Math.random() * 0.12);
+
+        // 2. Main explosive roar noise
+        const dur = 0.42 + Math.random() * 0.18;
+        const bufferSize = Math.floor(ctx.sampleRate * dur);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2.1);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2600 + Math.random() * 1200, now);
+        filter.frequency.exponentialRampToValueAtTime(190, now + dur);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(Math.min(0.85, 0.56 * intensity), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(compressor);
+        noise.start(now);
+
+        // 3. Sparkling crackle pops right after the boom
+        const crackles = Math.floor(2 + Math.random() * 4);
+        for (let k = 0; k < crackles; k++) {
+          const delay = 0.08 + Math.random() * 0.34;
+          const cDur = 0.06;
+          const cLen = Math.floor(ctx.sampleRate * cDur);
+          const cBuf = ctx.createBuffer(1, cLen, ctx.sampleRate);
+          const cData = cBuf.getChannelData(0);
+          for (let j = 0; j < cLen; j++) {
+            cData[j] = (Math.random() * 2 - 1) * Math.exp(-j / (cLen * 0.25));
+          }
+          const cSrc = ctx.createBufferSource();
+          cSrc.buffer = cBuf;
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(2200 + Math.random() * 1800, now + delay);
+          const cGain = ctx.createGain();
+          cGain.gain.setValueAtTime(0.24 * intensity, now + delay);
+          cGain.gain.exponentialRampToValueAtTime(0.001, now + delay + cDur);
+          cSrc.connect(hp);
+          hp.connect(cGain);
+          cGain.connect(compressor);
+          cSrc.start(now + delay);
+        }
+      }
+
+      // ---------- Canvas: Stars & Fireworks ----------
+      const canvas = document.getElementById('sky-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = 0;
+      let H = 0;
+      let stars = [];
+      let rockets = [];
+      let particles = [];
+      let confetti = [];
+      let animId = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        createStars();
+      }
+
+      function createStars() {
+        const target = Math.min(130, Math.floor((W * H) / 9000));
+        stars = [];
+        for (let i = 0; i < target; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H * 0.78,
+            r: Math.random() * 1.9 + 0.5,
+            a: Math.random() * 0.65 + 0.25,
+            speed: Math.random() * 0.018 + 0.006,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      const PALETTES = [
+        ['#ff5e7e', '#ffbe0b', '#ffffff'],
+        ['#4de1ff', '#a855f7', '#e0faff'],
+        ['#ffd447', '#ff85a2', '#fff6b8'],
+        ['#34d399', '#60a5fa', '#fef08a'],
+        ['#fb7185', '#f472b6', '#fde68a'],
+        ['#ff9f1c', '#ffe066', '#ff4d6d']
+      ];
+
+      // Map Taipei 101 SVG viewBox (0..220, 0..560) to exact screen pixels via CTM
+      function getTowerPoint(svgX, svgY) {
+        if (towerSvg.createSVGPoint && towerSvg.getScreenCTM) {
+          const ctm = towerSvg.getScreenCTM();
+          if (ctm) {
+            const pt = towerSvg.createSVGPoint();
+            pt.x = svgX;
+            pt.y = svgY;
+            const screenPt = pt.matrixTransform(ctm);
+            return { x: screenPt.x, y: screenPt.y };
+          }
+        }
+        const rect = towerSvg.getBoundingClientRect();
+        return {
+          x: rect.left + (svgX / 220) * rect.width,
+          y: rect.top + (svgY / 560) * rect.height
+        };
+      }
+
+      function triggerImpactEffects() {
+        skyFlash.classList.add('active');
+        void skyFlash.offsetWidth;
+        skyFlash.classList.remove('active');
+        appEl.classList.remove('shake');
+        void appEl.offsetWidth;
+        appEl.classList.add('shake');
+      }
+
+      function spawnConfettiBurst(amount = 44) {
+        const colors = ['#ffd447', '#ff5e7e', '#4de1ff', '#a855f7', '#34d399', '#fff4b8'];
+        for (let i = 0; i < amount; i++) {
+          confetti.push({
+            x: Math.random() * W,
+            y: -10 - Math.random() * 80,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: 1.8 + Math.random() * 2.6,
+            w: 7 + Math.random() * 7,
+            h: 4 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.16,
+            color: colors[i % colors.length],
+            alpha: 0.92
+          });
+        }
+        if (confetti.length > 160) confetti.splice(0, confetti.length - 160);
+      }
+
+      const TIER_ANCHORS = [
+        null, // 0 unused
+        { y: 385, lx: 72, rx: 148 }, // tier 1 (lowest bamboo box)
+        { y: 351, lx: 74, rx: 146 },
+        { y: 317, lx: 76, rx: 144 },
+        { y: 283, lx: 78, rx: 142 },
+        { y: 249, lx: 80, rx: 140 },
+        { y: 215, lx: 82, rx: 138 },
+        { y: 181, lx: 84, rx: 136 },
+        { y: 147, lx: 86, rx: 134 }  // tier 8 (highest bamboo box)
+      ];
+
+      function spawnTowerJet(tier, side, angleDeg, speed, palette, countP = 18) {
+        const anchor = TIER_ANCHORS[tier];
+        if (!anchor) return;
+        const origin = getTowerPoint(side === 'left' ? anchor.lx : anchor.rx, anchor.y);
+        const rad = (angleDeg * Math.PI) / 180;
+        const dirX = side === 'left' ? -Math.cos(rad) : Math.cos(rad);
+        const dirY = -Math.sin(rad);
+
+        // Bright muzzle flash right on Taipei 101's facade
+        particles.push({
+          x: origin.x,
+          y: origin.y,
+          vx: 0,
+          vy: 0,
+          size: 18,
+          color: '#fff6c2',
+          alpha: 1,
+          decay: 0.11,
+          gravity: 0,
+          drag: 1,
+          flash: true
+        });
+
+        for (let i = 0; i < countP; i++) {
+          const spread = (Math.random() - 0.5) * 0.28;
+          const ang = Math.atan2(dirY, dirX) + spread;
+          const sp = speed * (0.45 + Math.random() * 0.8);
+          const color = palette[Math.floor(Math.random() * palette.length)];
+          particles.push({
+            x: origin.x,
+            y: origin.y,
+            vx: Math.cos(ang) * sp,
+            vy: Math.sin(ang) * sp,
+            size: 2.3 + Math.random() * 1.9,
+            color,
+            alpha: 1,
+            decay: 0.011 + Math.random() * 0.011,
+            gravity: 0.088,
+            drag: 0.968,
+            twinkle: Math.random() > 0.35
+          });
+        }
+      }
+
+      // Signature Taipei 101 choreography #1: Bottom-to-top spiral ignition + spire crown
+      function showTowerSpiral() {
+        const pal = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        for (let t = 1; t <= 8; t++) {
+          schedule(() => {
+            if (count !== 0) return;
+            spawnTowerJet(t, 'left', 16 + t * 2, 7.6, pal, 18);
+            spawnTowerJet(t, 'right', 16 + t * 2, 7.6, pal, 18);
+            if (soundEnabled && t % 2 === 1) playFireworkBoom(0.85);
+          }, (t - 1) * 90);
+        }
+        schedule(() => {
+          if (count !== 0) return;
+          const tip = getTowerPoint(110, 14);
+          explode(tip.x, tip.y, ['#ffd447', '#fff6b8', '#ff5e7e'], 1.25, 2);
+          playFireworkBoom(1.3);
+        }, 780);
+      }
+
+      // Signature Taipei 101 choreography #2: Simultaneous golden/rainbow wings across all 8 tiers
+      function showTowerWings() {
+        const pal = ['#ffd447', '#ff85a2', '#ffffff'];
+        for (let t = 1; t <= 8; t++) {
+          const angle = 8 + (t - 4) * 5.5;
+          spawnTowerJet(t, 'left', angle, 8.8, pal, 22);
+          spawnTowerJet(t, 'right', angle, 8.8, pal, 22);
+        }
+        playFireworkBoom(1.35);
+        triggerImpactEffects();
+      }
+
+      // Signature Taipei 101 choreography #3: Alternating radial peonies exploding off the tower body
+      function showTowerRadialBursts() {
+        const rainbow = [
+          ['#ff5e7e', '#ffe066', '#ffffff'],
+          ['#4de1ff', '#e0faff', '#a855f7'],
+          ['#ffd447', '#ff9f1c', '#ffffff'],
+          ['#34d399', '#60a5fa', '#fef08a']
+        ];
+        [1, 3, 5, 7].forEach((t, idx) => {
+          schedule(() => {
+            if (count !== 0) return;
+            const pL = getTowerPoint(TIER_ANCHORS[t].lx - 8, TIER_ANCHORS[t].y);
+            const pR = getTowerPoint(TIER_ANCHORS[t].rx + 8, TIER_ANCHORS[t].y);
+            const pal = rainbow[idx % rainbow.length];
+            explode(pL.x, pL.y, pal, 0.85, 0);
+            explode(pR.x, pR.y, pal, 0.85, 0);
+          }, idx * 130);
+        });
+        [2, 4, 6, 8].forEach((t, idx) => {
+          schedule(() => {
+            if (count !== 0) return;
+            const pL = getTowerPoint(TIER_ANCHORS[t].lx - 10, TIER_ANCHORS[t].y);
+            const pR = getTowerPoint(TIER_ANCHORS[t].rx + 10, TIER_ANCHORS[t].y);
+            const pal = rainbow[(idx + 2) % rainbow.length];
+            explode(pL.x, pL.y, pal, 0.9, 1);
+            explode(pR.x, pR.y, pal, 0.9, 1);
+          }, 260 + idx * 130);
+        });
+      }
+
+      // Signature Taipei 101 choreography #4: Spire golden waterfall cascading down both sides
+      function showTowerGoldenWaterfall() {
+        const goldPal = ['#ffe066', '#ffb703', '#fff8d6'];
+        const tip = getTowerPoint(110, 14);
+        explode(tip.x, tip.y, goldPal, 1.35, 2);
+        schedule(() => {
+          if (count !== 0) return;
+          for (let t = 8; t >= 4; t--) {
+            spawnTowerJet(t, 'left', -18, 5.2, goldPal, 20);
+            spawnTowerJet(t, 'right', -18, 5.2, goldPal, 20);
+          }
+          playFireworkBoom(1.1);
+        }, 180);
+      }
+
+      function triggerNextTowerChoreography() {
+        const shows = [showTowerSpiral, showTowerWings, showTowerRadialBursts, showTowerGoldenWaterfall];
+        shows[towerPatternIdx % shows.length]();
+        towerPatternIdx += 1;
+      }
+
+      function launchRocket(customX) {
+        const x = customX !== undefined ? customX : W * (0.1 + Math.random() * 0.8);
+        const targetY = H * (0.12 + Math.random() * 0.36);
+        const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        rockets.push({
+          x,
+          y: H * 0.92,
+          vx: (Math.random() - 0.5) * 2.4,
+          vy: -(10 + Math.random() * 4.4),
+          targetY,
+          palette,
+          trail: []
+        });
+        if (soundEnabled && Math.random() < 0.32) {
+          playFireworkLaunch();
+        }
+      }
+
+      function explode(x, y, palette, scale = 1.0, forcedStyle = -1) {
+        const style = forcedStyle >= 0 ? forcedStyle : Math.floor(Math.random() * 3); // 0: peony, 1: ring, 2: willow
+        const countP = Math.round((style === 1 ? 42 : style === 2 ? 60 : 72) * scale);
+        for (let i = 0; i < countP; i++) {
+          const angle = (Math.PI * 2 * i) / countP + (Math.random() - 0.5) * 0.14;
+          const speed = (style === 1
+            ? 4.6 + (Math.random() - 0.5) * 0.55
+            : 1.6 + Math.random() * (style === 2 ? 5.6 : 6.4)) * Math.sqrt(scale);
+          const color = palette[Math.floor(Math.random() * palette.length)];
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: (style === 2 ? 2.5 : 3.0 + Math.random() * 1.9) * Math.min(1.25, Math.max(0.85, scale)),
+            color,
+            alpha: 1,
+            decay: style === 2 ? 0.008 + Math.random() * 0.005 : 0.012 + Math.random() * 0.01,
+            gravity: style === 2 ? 0.098 : 0.072,
+            drag: 0.974,
+            twinkle: Math.random() > 0.45
+          });
+        }
+        // Bright center flash particle
+        particles.push({
+          x,
+          y,
+          vx: 0,
+          vy: 0,
+          size: 20 * scale,
+          color: '#ffffff',
+          alpha: 0.98,
+          decay: 0.09,
+          gravity: 0,
+          drag: 1,
+          flash: true
+        });
+        if (soundEnabled && Math.random() < 0.72) {
+          playFireworkBoom(0.85 * Math.min(1.3, scale));
+        }
+      }
+
+      function launchFinaleBurst() {
+        showTowerWings();
+        spawnConfettiBurst(52);
+        schedule(() => { if (count === 0) showTowerSpiral(); }, 450);
+        const shots = 6;
+        for (let i = 0; i < shots; i++) {
+          schedule(() => {
+            launchRocket(W * (0.1 + (0.8 * i) / (shots - 1)) + (Math.random() - 0.5) * 40);
+          }, i * 130);
+        }
+      }
+
+      function startFireworksShow() {
+        stopFireworksShow();
+        towerPatternIdx = 0;
+        launchFinaleBurst();
+        fireworkSpawner = setInterval(() => {
+          launchRocket();
+          if (Math.random() < 0.58) {
+            schedule(() => launchRocket(), 210);
+          }
+        }, 680);
+        towerShowTimer = setInterval(() => {
+          if (count === 0) triggerNextTowerChoreography();
+        }, 2100);
+      }
+
+      function stopFireworksShow() {
+        if (fireworkSpawner) {
+          clearInterval(fireworkSpawner);
+          fireworkSpawner = null;
+        }
+        if (towerShowTimer) {
+          clearInterval(towerShowTimer);
+          towerShowTimer = null;
+        }
+        clearAllScheduled();
+      }
+
+      function animate(t) {
+        ctx.clearRect(0, 0, W, H);
+
+        // Twinkling stars
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const alpha = s.a + Math.sin(t * 0.002 * s.speed * 60 + s.phase) * 0.25;
+          ctx.fillStyle = `rgba(255, 252, 232, ${Math.max(0.1, Math.min(1, alpha))})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Update rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 7) r.trail.shift();
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.14;
+
+          ctx.strokeStyle = 'rgba(255, 230, 150, 0.72)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let j = 0; j < r.trail.length; j++) {
+            const p = r.trail[j];
+            if (j === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (r.y <= r.targetY || r.vy >= -0.5) {
+            explode(r.x, r.y, r.palette);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // Update burst particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= p.drag;
+          p.vy *= p.drag;
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0.01) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          const twinkleAlpha = p.twinkle ? p.alpha * (0.55 + Math.random() * 0.45) : p.alpha;
+          ctx.globalAlpha = twinkleAlpha;
+          if (p.flash) {
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2.2);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        // Keep particles capped for smooth 60fps on classroom laptops
+        if (particles.length > MAX_PARTICLES) {
+          particles.splice(0, particles.length - MAX_PARTICLES);
+        }
+
+        // Update falling confetti ribbons during celebration
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.x += c.vx + Math.sin(t * 0.003 + i) * 0.45;
+          c.y += c.vy;
+          c.rot += c.vRot;
+          if (c.y > H + 24) {
+            if (count === 0) {
+              c.y = -12;
+              c.x = Math.random() * W;
+            } else {
+              confetti.splice(i, 1);
+              continue;
+            }
+          }
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.globalAlpha = c.alpha;
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+
+        animId = requestAnimationFrame(animate);
+      }
+
+      // ---------- UI Render ----------
+      function updateTowerLighting(n) {
+        // Light up 1..8 segments progressively as n goes 30 -> 0
+        const progress = (startNum - n) / startNum; // 0 to 1
+        const litCount = Math.ceil(progress * 8);
+        towerSegments.forEach((seg) => {
+          const tier = Number(seg.dataset.tier);
+          seg.classList.remove('lit-blue', 'lit-gold', 'lit-coral');
+          if (n === 0) {
+            seg.classList.add('lit-coral');
+          } else if (tier > 0 && tier <= litCount) {
+            if (n <= 10) seg.classList.add('lit-coral');
+            else if (n <= 20) seg.classList.add('lit-gold');
+            else seg.classList.add('lit-blue');
+          } else if (tier === 0 && n < startNum) {
+            seg.classList.add(n <= 10 ? 'lit-coral' : n <= 20 ? 'lit-gold' : 'lit-blue');
+          }
+        });
+        beacon.setAttribute('fill', n % 2 === 0 ? '#ff5e7e' : '#ffe066');
+      }
+
+      function updateBeads(n) {
+        beadMap.forEach((dot, num) => {
+          dot.classList.toggle('lit', num <= n && n > 0);
+          dot.classList.toggle('current', num === n && n > 0);
+        });
+      }
+
+      function renderUI(animatePop = false) {
+        const isDone = count === 0;
+        body.classList.toggle('celebrating', isDone);
+        body.classList.toggle('phase-mid', !isDone && count <= 20 && count > 10);
+        body.classList.toggle('phase-hot', !isDone && count <= 10);
+
+        giantNumber.textContent = String(count);
+        giantNumber.classList.remove('tier-mid', 'tier-final', 'pop');
+        if (count <= 10) giantNumber.classList.add('tier-final');
+        else if (count <= 20) giantNumber.classList.add('tier-mid');
+
+        if (animatePop && !isDone) {
+          void giantNumber.offsetWidth; // trigger reflow for pop
+          giantNumber.classList.add('pop');
+        }
+
+        // Phase pill & cross-ten classroom cues
+        phasePill.className = 'phase-pill';
+        if (isDone) {
+          phasePill.classList.add('celebrate');
+          phasePill.textContent = '🎉 倒數成功！歡迎 2027！';
+          tenHint.textContent = '';
+          tapHint.textContent = '點一下畫面再放煙火';
+        } else if (count <= 10) {
+          phasePill.classList.add('hot');
+          phasePill.textContent = '最後 10 秒！站起來大聲喊！';
+          tenHint.textContent = count === 1 ? '準備歡呼：「2027 新年快樂！」' : `再拍一下手，下一個是 ${count - 1}！`;
+          tapHint.textContent = '點一下畫面或按空白鍵，倒數下一個數';
+        } else if (count <= 20) {
+          phasePill.classList.add('warm');
+          phasePill.textContent = '20 → 11｜聲音慢慢變大！';
+          if (count === 20) {
+            tenHint.textContent = '⭐ 跨十關卡：20 倒數到？';
+          } else {
+            tenHint.textContent = `下一個數是 ${count - 1}`;
+          }
+          tapHint.textContent = '點一下畫面或按空白鍵，倒數下一個數';
+        } else {
+          phasePill.textContent = '30 → 21｜拍拍膝蓋，小聲倒數';
+          if (count === 30) {
+            tenHint.textContent = '⭐ 跨十關卡：30 倒數到？';
+          } else {
+            tenHint.textContent = `下一個數是 ${count - 1}`;
+          }
+          tapHint.textContent = '點一下畫面或按空白鍵，倒數下一個數';
+        }
+
+        updateTowerLighting(count);
+        updateBeads(count);
+
+        prevBtn.disabled = count >= startNum;
+        nextBtn.disabled = isDone;
+        nextLabel.textContent = isDone ? '已到 0' : '下一個數 →';
+        fireBtn.style.display = isDone ? 'inline-flex' : 'none';
+        resetLabel.textContent = isDone ? '↺ 再倒數一次' : `↺ 重設 ${startNum}`;
+      }
+
+      // ---------- Actions ----------
+      function stepNext() {
+        if (count <= 0) {
+          launchFinaleBurst();
+          return;
+        }
+        count -= 1;
+        playCountSound(count);
+        renderUI(true);
+        if (count === 0) {
+          stopAuto();
+          startFireworksShow();
+        }
+      }
+
+      function stepPrev() {
+        if (count >= startNum) return;
+        const wasDone = count === 0;
+        count += 1;
+        if (wasDone) stopFireworksShow();
+        stopAuto();
+        renderUI(true);
+      }
+
+      function startAuto() {
+        if (count === 0) return;
+        stopAuto();
+        autoBtn.classList.add('auto-active');
+        autoIcon.textContent = '❚❚';
+        autoLabel.textContent = '暫停自動';
+        autoTimer = setInterval(() => {
+          if (count > 0) {
+            stepNext();
+          } else {
+            stopAuto();
+          }
+        }, autoSpeedMs);
+      }
+
+      function stopAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+        }
+        autoBtn.classList.remove('auto-active');
+        autoIcon.textContent = '▶';
+        autoLabel.textContent = '自動倒數';
+      }
+
+      function toggleAuto() {
+        ensureAudio();
+        if (autoTimer) stopAuto();
+        else startAuto();
+      }
+
+      function resetAll() {
+        stopAuto();
+        stopFireworksShow();
+        count = startNum;
+        rockets = [];
+        particles = [];
+        confetti = [];
+        renderUI(true);
+      }
+
+      // ---------- Event Listeners ----------
+      stage.addEventListener('click', (e) => {
+        ensureAudio();
+        if (count === 0) {
+          const pal = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+          explode(e.clientX, e.clientY, pal, 1.05);
+          launchRocket(Math.max(40, Math.min(W - 40, e.clientX + (Math.random() - 0.5) * 90)));
+          return;
+        }
+        stepNext();
+      });
+
+      nextBtn.addEventListener('click', () => {
+        ensureAudio();
+        stopAuto();
+        stepNext();
+      });
+
+      prevBtn.addEventListener('click', () => {
+        ensureAudio();
+        stepPrev();
+      });
+
+      autoBtn.addEventListener('click', toggleAuto);
+      fireBtn.addEventListener('click', () => {
+        ensureAudio();
+        launchFinaleBurst();
+      });
+      resetBtn.addEventListener('click', resetAll);
+
+      function syncSoundUI() {
+        soundBtn.classList.toggle('active', soundEnabled);
+        soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+        soundIcon.innerHTML = soundEnabled
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+        soundLabel.textContent = soundEnabled ? '音效開' : '已靜音';
+        updateMasterGain();
+      }
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled && masterVolume === 0) {
+          masterVolume = lastNonZeroVolume || 1.2;
+          const pct = Math.round(masterVolume * 100);
+          volSlider.value = String(pct);
+          volVal.textContent = pct + '%';
+        }
+        syncSoundUI();
+        if (soundEnabled) playTone(659.25, 0.2, 'triangle', 0.36);
+      });
+
+      volSlider.addEventListener('input', () => {
+        const pct = Number(volSlider.value);
+        masterVolume = pct / 100;
+        if (pct > 0) lastNonZeroVolume = masterVolume;
+        volVal.textContent = pct + '%';
+        soundEnabled = pct > 0;
+        syncSoundUI();
+      });
+
+      volSlider.addEventListener('change', () => {
+        if (soundEnabled) playTone(659.25, 0.16, 'triangle', 0.3);
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          autoSpeedMs = Number(btn.dataset.speed) || 1000;
+          speedBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          if (autoTimer) startAuto(); // restart timer immediately at new cadence
+        });
+      });
+
+      startBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          startNum = Number(btn.dataset.start) || 30;
+          startBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          resetAll();
+        });
+      });
+
+      const toastMsg = document.getElementById('toast-msg');
+      let toastTimer = null;
+      let theatreMode = false;
+
+      function showToast(text, duration = 3600) {
+        if (!toastMsg) return;
+        toastMsg.textContent = text;
+        toastMsg.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastMsg.classList.remove('show');
+        }, duration);
+      }
+
+      function getFullscreenEl() {
+        return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+      }
+
+      function updateFullscreenBtn() {
+        const active = Boolean(getFullscreenEl()) || theatreMode;
+        fsLabel.textContent = active ? '離開全螢幕' : '全螢幕';
+        fullscreenBtn.classList.toggle('active', active);
+      }
+
+      function toggleTheatreFallback(showNotice = true) {
+        theatreMode = !theatreMode;
+        body.classList.toggle('theatre-mode', theatreMode);
+        updateFullscreenBtn();
+        setTimeout(resizeCanvas, 60);
+        if (showNotice) {
+          showToast(
+            theatreMode
+              ? '已切換為純淨投影模式！若下載檔案用瀏覽器開啟，點這裡即可真全螢幕（或按 F11）。'
+              : '已回到一般檢視模式'
+          );
+        }
+      }
+
+      fullscreenBtn.addEventListener('click', () => {
+        const fsEl = getFullscreenEl();
+        if (fsEl) {
+          const exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (exitFn) exitFn.call(document).catch(() => {});
+          theatreMode = false;
+          body.classList.remove('theatre-mode');
+          updateFullscreenBtn();
+          return;
+        }
+        if (theatreMode) {
+          toggleTheatreFallback(true);
+          return;
+        }
+        const el = document.documentElement;
+        const reqFn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (reqFn && document.fullscreenEnabled !== false) {
+          try {
+            const p = reqFn.call(el);
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => toggleTheatreFallback(true));
+            }
+          } catch (_) {
+            toggleTheatreFallback(true);
+          }
+        } else {
+          toggleTheatreFallback(true);
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!getFullscreenEl()) {
+          theatreMode = false;
+          body.classList.remove('theatre-mode');
+        }
+        updateFullscreenBtn();
+        setTimeout(resizeCanvas, 60);
+      });
+      document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+
+      // 用滑鼠或觸控按過按鈕、拉過音量後就放開焦點，空白鍵才會繼續倒數
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest && e.target.closest('button');
+        if (btn && e.detail > 0) btn.blur();
+      });
+      volSlider.addEventListener('pointerup', () => volSlider.blur());
+
+      // Keyboard shortcuts for teachers using clicker / keyboard (簡報筆送出的是 PageDown / PageUp)
+      document.addEventListener('keydown', (e) => {
+        const focusTag = document.activeElement ? document.activeElement.tagName : '';
+        if (focusTag === 'INPUT') return;
+        const isPress = e.code === 'Space' || e.code === 'Enter';
+        if (isPress || e.code === 'ArrowRight' || e.code === 'ArrowDown' || e.code === 'PageDown') {
+          if (isPress && focusTag === 'BUTTON') return;
+          e.preventDefault();
+          ensureAudio();
+          if (count === 0) launchFinaleBurst();
+          else stepNext();
+        } else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp' || e.code === 'PageUp') {
+          e.preventDefault();
+          stepPrev();
+        } else if (e.key === 'r' || e.key === 'R') {
+          resetAll();
+        } else if (e.key === 'a' || e.key === 'A') {
+          toggleAuto();
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // ---------- Init ----------
+      function init() {
+        resizeCanvas();
+        syncSoundUI();
+        renderUI(false);
+        if (animId) cancelAnimationFrame(animId);
+        animId = requestAnimationFrame(animate);
+      }
+
+      if (document.readyState === 'complete') init();
+      else window.addEventListener('load', init);
+    })();
+  </script>
+</body>
+</html>
