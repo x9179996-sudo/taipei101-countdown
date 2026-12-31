@@ -345,7 +345,7 @@
     .giant-number {
       font-size: clamp(7.5rem, 26vw, 19rem);
       /* 視窗較矮時讓出標籤、珠子與按鈕列的高度 */
-      font-size: clamp(7.5rem, min(26vw, calc((100vh - 430px) / 0.92)), 19rem);
+      font-size: clamp(7.5rem, min(26vw, calc((100vh - 442px) / 0.92)), 19rem);
       font-weight: 900;
       line-height: 0.92;
       letter-spacing: -0.03em;
@@ -611,9 +611,27 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 12px 16px 18px;
+      gap: 4px 10px;
+      padding: 12px 16px 6px;
       flex-wrap: wrap;
+    }
+
+    /* 製作者署名，全螢幕投影時隱藏 */
+    .credit {
+      flex: 0 0 100%;
+      text-align: center;
+      font-size: 14px;
+      line-height: 20px;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    :fullscreen .credit {
+      display: none;
+    }
+
+    :-webkit-full-screen .credit {
+      display: none;
     }
 
     .dock {
@@ -827,7 +845,12 @@
       }
 
       .controls-bar {
-        padding: 4px 16px 8px;
+        padding: 4px 16px 4px;
+        row-gap: 2px;
+      }
+
+      .credit {
+        line-height: 16px;
       }
 
       .stage-grid {
@@ -846,7 +869,7 @@
 
       .giant-number {
         grid-row: 1 / span 2;
-        font-size: clamp(5.5rem, calc(100vh - 250px), 15rem);
+        font-size: clamp(5.5rem, calc(100vh - 264px), 15rem);
       }
 
       .ten-hint {
@@ -1037,6 +1060,7 @@
           <span id="reset-label">↺ 重設 30</span>
         </button>
       </div>
+      <p class="credit">黑咖啡 製作｜與 AI 協作</p>
     </footer>
   </div>
 
